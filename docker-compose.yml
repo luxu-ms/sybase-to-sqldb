@@ -1,5 +1,14 @@
 version: '3.8'
 
+# NOTE: This docker-compose file is for local Sybase ASE development environment
+# The application has been migrated to use Azure SQL Database
+# This file is kept for reference only and should not be used in production
+
+# For Azure SQL Database connection, configure the following environment variables:
+# - AZURE_SQL_SERVER: Your Azure SQL Database server (e.g., myserver.database.windows.net)
+# - AZURE_SQL_DATABASE: Your database name (e.g., testdb)
+# - AZURE_MANAGED_IDENTITY_CLIENT_ID: User-assigned managed identity client ID
+
 services:
   sybase:
     image: datagrip/sybase:16.0
