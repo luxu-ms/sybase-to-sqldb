@@ -1,9 +1,6 @@
 package com.example.util;
 
 import org.apache.commons.dbcp2.BasicDataSource;
-import com.azure.identity.ManagedIdentityCredential;
-import com.azure.identity.ManagedIdentityCredentialBuilder;
-import com.microsoft.sqlserver.jdbc.SQLServerDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 
