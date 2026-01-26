@@ -46,14 +46,14 @@
         <dependency>
             <groupId>com.microsoft.sqlserver</groupId>
             <artifactId>mssql-jdbc</artifactId>
-            <version>12.8.1</version>
+            <version>12.2.0.jre8</version>
         </dependency>
 
         <!-- Azure Identity SDK for Managed Identity authentication -->
         <dependency>
             <groupId>com.azure</groupId>
             <artifactId>azure-identity</artifactId>
-            <version>1.13.0</version>
+            <version>1.11.4</version>
         </dependency>
 
         <!-- Connection Pooling -->
