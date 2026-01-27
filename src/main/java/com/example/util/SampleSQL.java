@@ -3,7 +3,7 @@ package com.example.util;
 /**
  * Sybase SQL statements for migration scenarios
  */
-public class SybaseSQL {
+public class SampleSQL {
     
     // Scenario 1: Identity/Auto-Increment Columns
     public static final String CREATE_TABLE_WITH_IDENTITY = 

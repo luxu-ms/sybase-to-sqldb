@@ -2,7 +2,7 @@ package com.example.dao;
 
 import com.example.model.User;
 import com.example.util.DatabaseConnection;
-import com.example.util.SybaseSQL;
+import com.example.util.SampleSQL;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -109,7 +109,7 @@ public class UserDAO {
             // Note: jTDS doesn't support multiple statements in one execute(), so we split them
             stmt.execute("SET ROWCOUNT 3");
             
-            try (ResultSet rs = stmt.executeQuery(SybaseSQL.CONCAT_COLUMNS + " ORDER BY id")) {
+            try (ResultSet rs = stmt.executeQuery(SampleSQL.CONCAT_COLUMNS + " ORDER BY id")) {
                 while (rs.next()) {
                     User user = new User();
                     user.setId(rs.getInt("id"));
