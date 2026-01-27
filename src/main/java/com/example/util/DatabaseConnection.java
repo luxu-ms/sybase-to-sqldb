@@ -34,14 +34,28 @@ public class DatabaseConnection {
             databaseName = "testdb";
         }
         
+        // Display connection information
+        System.out.println("=== Database Connection Configuration ===");
+        System.out.println("Server Name: " + serverName);
+        System.out.println("Database Name: " + databaseName);
+        System.out.println("Managed Identity Client ID: " + (managedIdentityClientId != null ? managedIdentityClientId : "(not set)"));
+        
         // Build connection URL
         StringBuilder urlBuilder = new StringBuilder();
         urlBuilder.append("jdbc:sqlserver://").append(serverName)
                   .append(";database=").append(databaseName)
-                  .append(";encrypt=true")
-                  .append(";trustServerCertificate=false")
-                  .append(";hostNameInCertificate=*.database.windows.net")
-                  .append(";loginTimeout=30");
+                  .append(";encrypt=true");
+        
+        // For localhost/local development, trust server certificate (self-signed)
+        // For Azure SQL Database in production, validate the certificate
+        if (serverName.contains("localhost") || serverName.contains("127.0.0.1")) {
+            urlBuilder.append(";trustServerCertificate=true");
+        } else {
+            urlBuilder.append(";trustServerCertificate=false")
+                      .append(";hostNameInCertificate=*.database.windows.net");
+        }
+        
+        urlBuilder.append(";loginTimeout=30");
         
         // Add authentication method
         if (managedIdentityClientId != null && !managedIdentityClientId.isEmpty()) {
@@ -54,6 +68,10 @@ public class DatabaseConnection {
             // For local dev: Fall back to SQL authentication (set username/password)
             String username = System.getenv("AZURE_SQL_USERNAME");
             String password = System.getenv("AZURE_SQL_PASSWORD");
+            
+            System.out.println("Username: " + (username != null ? username : "(not set)"));
+            System.out.println("Password: " + (password != null ? "***" + password.substring(Math.max(0, password.length() - 4)) : "(not set)"));
+            System.out.println("=========================================");
             
             if (username != null && !username.isEmpty() && password != null && !password.isEmpty()) {
                 // SQL authentication for local development
