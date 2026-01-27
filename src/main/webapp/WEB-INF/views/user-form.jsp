@@ -75,6 +75,18 @@
             </div>
             
             <div class="form-group">
+                <label for="firstname">First Name:</label>
+                <input type="text" id="firstname" name="firstname" 
+                       value="${user != null ? user.firstname : ''}">
+            </div>
+            
+            <div class="form-group">
+                <label for="lastname">Last Name:</label>
+                <input type="text" id="lastname" name="lastname" 
+                       value="${user != null ? user.lastname : ''}">
+            </div>
+            
+            <div class="form-group">
                 <label for="email">Email:</label>
                 <input type="email" id="email" name="email" 
                        value="${user != null ? user.email : ''}" required>

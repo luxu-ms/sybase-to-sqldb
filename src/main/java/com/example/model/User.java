@@ -3,15 +3,20 @@ package com.example.model;
 public class User {
     private int id;
     private String username;
+    private String firstname;
+    private String lastname;
+    private String displayname;
     private String email;
     private String createdDate;
     
     public User() {
     }
     
-    public User(int id, String username, String email, String createdDate) {
+    public User(int id, String username, String firstname, String lastname, String email, String createdDate) {
         this.id = id;
         this.username = username;
+        this.firstname = firstname;
+        this.lastname = lastname;
         this.email = email;
         this.createdDate = createdDate;
     }
@@ -30,6 +35,30 @@ public class User {
     
     public void setUsername(String username) {
         this.username = username;
+    }
+    
+    public String getFirstname() {
+        return firstname;
+    }
+    
+    public void setFirstname(String firstname) {
+        this.firstname = firstname;
+    }
+    
+    public String getLastname() {
+        return lastname;
+    }
+    
+    public void setLastname(String lastname) {
+        this.lastname = lastname;
+    }
+    
+    public String getDisplayname() {
+        return displayname;
+    }
+    
+    public void setDisplayname(String displayname) {
+        this.displayname = displayname;
     }
     
     public String getEmail() {

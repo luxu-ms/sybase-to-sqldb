@@ -36,6 +36,8 @@ public class UserServlet extends HttpServlet {
                 showEditForm(request, response);
             } else if (action.equals("delete")) {
                 deleteUser(request, response);
+            } else if (action.equals("topUsers")) {
+                getTopUsers(request, response);
             }
         } catch (SQLException e) {
             throw new ServletException(e);
@@ -82,10 +84,14 @@ public class UserServlet extends HttpServlet {
     private void addUser(HttpServletRequest request, HttpServletResponse response)
             throws SQLException, IOException {
         String username = request.getParameter("username");
+        String firstname = request.getParameter("firstname");
+        String lastname = request.getParameter("lastname");
         String email = request.getParameter("email");
         
         User user = new User();
         user.setUsername(username);
+        user.setFirstname(firstname);
+        user.setLastname(lastname);
         user.setEmail(email);
         
         userDAO.addUser(user);
@@ -96,9 +102,11 @@ public class UserServlet extends HttpServlet {
             throws SQLException, IOException {
         int id = Integer.parseInt(request.getParameter("id"));
         String username = request.getParameter("username");
+        String firstname = request.getParameter("firstname");
+        String lastname = request.getParameter("lastname");
         String email = request.getParameter("email");
         
-        User user = new User(id, username, email, null);
+        User user = new User(id, username, firstname, lastname, email, null);
         userDAO.updateUser(user);
         response.sendRedirect("users?action=list");
     }
@@ -108,5 +116,13 @@ public class UserServlet extends HttpServlet {
         int id = Integer.parseInt(request.getParameter("id"));
         userDAO.deleteUser(id);
         response.sendRedirect("users?action=list");
+    }
+    
+    private void getTopUsers(HttpServletRequest request, HttpServletResponse response)
+            throws SQLException, ServletException, IOException {
+        List<User> users = userDAO.getTopUsers();
+        request.setAttribute("users", users);
+        request.setAttribute("isTopUsers", true);
+        request.getRequestDispatcher("/WEB-INF/views/users.jsp").forward(request, response);
     }
 }

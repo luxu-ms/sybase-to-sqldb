@@ -20,7 +20,7 @@ public class SybaseSQL {
     
     // Scenario 3: String Concatenation
     public static final String CONCAT_COLUMNS = 
-        "SELECT username + ' - ' + email as user_info FROM users";
+        "SELECT id, firstname + ' ' + lastname as displayname, username, email, created_date FROM users";
     
     // Scenario 4: TOP N with ROWCOUNT
     public static final String SELECT_TOP_WITH_ROWCOUNT = 

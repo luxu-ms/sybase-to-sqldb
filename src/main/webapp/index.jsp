@@ -51,6 +51,7 @@
         <ul class="menu">
             <li><a href="users?action=list">Manage Users</a></li>
             <li><a href="users?action=new">Add New User</a></li>
+            <li><a href="users?action=topUsers">Get Top Users</a></li>
         </ul>
         
         <hr>

@@ -73,6 +73,15 @@
                 <tr>
                     <th>ID</th>
                     <th>Username</th>
+                    <c:choose>
+                        <c:when test="${isTopUsers}">
+                            <th>Display Name</th>
+                        </c:when>
+                        <c:otherwise>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                        </c:otherwise>
+                    </c:choose>
                     <th>Email</th>
                     <th>Created Date</th>
                     <th>Actions</th>
@@ -83,6 +92,15 @@
                     <tr>
                         <td>${user.id}</td>
                         <td>${user.username}</td>
+                        <c:choose>
+                            <c:when test="${isTopUsers}">
+                                <td>${user.displayname}</td>
+                            </c:when>
+                            <c:otherwise>
+                                <td>${user.firstname}</td>
+                                <td>${user.lastname}</td>
+                            </c:otherwise>
+                        </c:choose>
                         <td>${user.email}</td>
                         <td>${user.createdDate}</td>
                         <td>
