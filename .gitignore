@@ -31,7 +31,6 @@ Thumbs.db
 *.war
 *.ear
 *.jar
-!jconn4.jar
 
 # Logs
 *.log

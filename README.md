@@ -1,6 +1,6 @@
 # Azure SQL Database Web Application
 
-A Java web application using JSP, Servlet, and Azure SQL Database, designed to run on Apache Tomcat. This application has been migrated from Sybase ASE to Azure SQL Database with passwordless authentication using managed identity.
+A Java web application using JSP, Servlet, and Azure SQL Database, designed to run on Apache Tomcat. This application uses passwordless authentication with managed identity for secure database connections.
 
 ## Project Structure
 
@@ -129,19 +129,19 @@ az webapp deploy --resource-group <resource-group> --name <app-name> --src-path 
 - `/users?action=delete&id=<id>` - Delete user
 - `/WEB-INF/views/user-form.jsp` - Add new user
 
-## Migration from Sybase ASE
+## Database Features
 
-This application was migrated from Sybase ASE to Azure SQL Database. Key changes:
+This application uses Azure SQL Database with the following features:
 
-1. **JDBC Driver**: Replaced jTDS/jConnect with Microsoft SQL Server JDBC driver
-2. **Authentication**: Implemented passwordless authentication using Azure managed identity
-3. **SQL Syntax**: 
-   - Converted `SET ROWCOUNT` to `TOP` clause
-   - Updated `IDENTITY` to `IDENTITY(1,1)` for clarity
-   - Converted error handling from `@@ERROR` to `TRY-CATCH` blocks
-   - Changed pagination from `TOP START AT` to `OFFSET-FETCH`
-4. **Dependencies**: Added Azure Identity SDK for managed identity authentication
-5. **Connection String**: Updated to Azure SQL Database format with encryption and certificate validation
+1. **JDBC Driver**: Microsoft SQL Server JDBC driver for Azure SQL Database
+2. **Authentication**: Passwordless authentication using Azure managed identity
+3. **SQL Syntax**: Modern T-SQL syntax including:
+   - `TOP` clause for row limiting
+   - `IDENTITY(1,1)` for auto-incrementing columns
+   - `TRY-CATCH` blocks for error handling
+   - `OFFSET-FETCH` for pagination
+4. **Dependencies**: Azure Identity SDK for managed identity authentication
+5. **Connection String**: Azure SQL Database format with encryption and certificate validation
 
 ## Troubleshooting
 

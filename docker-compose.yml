@@ -1,25 +1,6 @@
-# Note: This docker-compose file is no longer used for local development
-# The application now connects to Azure SQL Database in the cloud
-# For local development, you can use Azure SQL Database or SQL Server in a container
-
-# Previous Sybase ASE configuration (commented out):
-# version: '3.8'
-# services:
-#   sybase:
-#     image: datagrip/sybase:16.0
-#     container_name: sybase-ase
-#     ports:
-#       - "5000:5000"
-#     environment:
-#       - SYBASE_USER=sa
-#       - SYBASE_PASSWORD=myPassword
-#       - SYBASE_DB=testdb
-#     volumes:
-#       - sybase-data:/opt/sap/data
-# volumes:
-#   sybase-data:
-
-# For local SQL Server development (optional):
+# Docker Compose Configuration for Local Development
+# This file provides a local SQL Server instance for development
+# The application now connects to Azure SQL Database in production
 version: '3.8'
 
 services:
