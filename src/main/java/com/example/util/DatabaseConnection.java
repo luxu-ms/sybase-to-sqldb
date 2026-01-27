@@ -1,18 +1,71 @@
 package com.example.util;
 
+import com.azure.identity.DefaultAzureCredential;
+import com.azure.identity.DefaultAzureCredentialBuilder;
+import com.microsoft.sqlserver.jdbc.SQLServerDataSource;
 import org.apache.commons.dbcp2.BasicDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+/**
+ * Database connection manager for Azure SQL Database
+ * Uses passwordless authentication with user-assigned managed identity
+ */
 public class DatabaseConnection {
     private static BasicDataSource dataSource;
     
     static {
         dataSource = new BasicDataSource();
-        dataSource.setDriverClassName("net.sourceforge.jtds.jdbc.Driver");
-        dataSource.setUrl("jdbc:jtds:sybase://localhost:5000/testdb");
-        dataSource.setUsername("sa");
-        dataSource.setPassword("myPassword");
+        
+        // Azure SQL Database JDBC driver
+        dataSource.setDriverClassName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+        
+        // Azure SQL Database connection string with managed identity authentication
+        // Format: jdbc:sqlserver://<server>.database.windows.net:1433;database=<database>;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;Authentication=ActiveDirectoryManagedIdentity;
+        String serverName = System.getenv("AZURE_SQL_SERVER"); // e.g., "myserver.database.windows.net"
+        String databaseName = System.getenv("AZURE_SQL_DATABASE"); // e.g., "testdb"
+        String managedIdentityClientId = System.getenv("AZURE_MANAGED_IDENTITY_CLIENT_ID"); // User-assigned managed identity client ID
+        
+        // Use default values for local development if environment variables are not set
+        if (serverName == null || serverName.isEmpty()) {
+            serverName = "localhost:1433"; // For local testing
+        }
+        if (databaseName == null || databaseName.isEmpty()) {
+            databaseName = "testdb";
+        }
+        
+        // Build connection URL
+        StringBuilder urlBuilder = new StringBuilder();
+        urlBuilder.append("jdbc:sqlserver://").append(serverName)
+                  .append(";database=").append(databaseName)
+                  .append(";encrypt=true")
+                  .append(";trustServerCertificate=false")
+                  .append(";hostNameInCertificate=*.database.windows.net")
+                  .append(";loginTimeout=30");
+        
+        // Add authentication method
+        if (managedIdentityClientId != null && !managedIdentityClientId.isEmpty()) {
+            // User-assigned managed identity
+            urlBuilder.append(";Authentication=ActiveDirectoryManagedIdentity")
+                      .append(";msiClientId=").append(managedIdentityClientId);
+        } else {
+            // System-assigned managed identity or local development with SQL authentication
+            // For production: Use ActiveDirectoryManagedIdentity
+            // For local dev: Fall back to SQL authentication (set username/password)
+            String username = System.getenv("AZURE_SQL_USERNAME");
+            String password = System.getenv("AZURE_SQL_PASSWORD");
+            
+            if (username != null && !username.isEmpty() && password != null && !password.isEmpty()) {
+                // SQL authentication for local development
+                dataSource.setUsername(username);
+                dataSource.setPassword(password);
+            } else {
+                // System-assigned managed identity (production)
+                urlBuilder.append(";Authentication=ActiveDirectoryManagedIdentity");
+            }
+        }
+        
+        dataSource.setUrl(urlBuilder.toString());
         
         // Connection pool settings
         dataSource.setInitialSize(5);
@@ -20,10 +73,22 @@ public class DatabaseConnection {
         dataSource.setMaxIdle(5);
         dataSource.setMinIdle(2);
         
-        // Use validation query instead of isValid() for jTDS compatibility
+        // Validation query for Azure SQL Database
         dataSource.setValidationQuery("SELECT 1");
         dataSource.setTestOnBorrow(true);
         dataSource.setTestWhileIdle(true);
+        
+        /* Alternative: Service Principal Authentication (commented out)
+         * To use service principal instead of managed identity:
+         * 1. Set environment variables:
+         *    - AZURE_CLIENT_ID: Application (client) ID
+         *    - AZURE_TENANT_ID: Directory (tenant) ID
+         *    - AZURE_CLIENT_SECRET: Client secret
+         * 2. Update connection URL:
+         *    urlBuilder.append(";Authentication=ActiveDirectoryServicePrincipal")
+         *              .append(";AADSecurePrincipalId=").append(System.getenv("AZURE_CLIENT_ID"))
+         *              .append(";AADSecurePrincipalSecret=").append(System.getenv("AZURE_CLIENT_SECRET"));
+         */
     }
     
     public static Connection getConnection() throws SQLException {

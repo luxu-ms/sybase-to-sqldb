@@ -2,12 +2,16 @@ package com.example.dao;
 
 import com.example.model.User;
 import com.example.util.DatabaseConnection;
-import com.example.util.SybaseSQL;
+import com.example.util.AzureSQL;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Data Access Object for User entities
+ * Migrated from Sybase ASE to Azure SQL Database
+ */
 public class UserDAO {
     
     public List<User> getAllUsers() throws SQLException {
@@ -57,6 +61,7 @@ public class UserDAO {
     }
     
     public boolean addUser(User user) throws SQLException {
+        // Azure SQL Database supports GETDATE() function (same as Sybase)
         String query = "INSERT INTO users (username, firstname, lastname, email, created_date) VALUES (?, ?, ?, ?, GETDATE())";
         
         try (Connection conn = DatabaseConnection.getConnection();
@@ -102,26 +107,21 @@ public class UserDAO {
     public List<User> getTopUsers() throws SQLException {
         List<User> users = new ArrayList<>();
         
+        // Azure SQL Database: Use TOP clause directly instead of SET ROWCOUNT
+        String query = "SELECT TOP 3 id, firstname + ' ' + lastname as displayname, username, email, created_date FROM users ORDER BY id";
+        
         try (Connection conn = DatabaseConnection.getConnection();
-             Statement stmt = conn.createStatement()) {
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(query)) {
             
-            // Execute the Sybase-specific TOP query using CONCAT_COLUMNS pattern
-            // Note: jTDS doesn't support multiple statements in one execute(), so we split them
-            stmt.execute("SET ROWCOUNT 3");
-            
-            try (ResultSet rs = stmt.executeQuery(SybaseSQL.CONCAT_COLUMNS + " ORDER BY id")) {
-                while (rs.next()) {
-                    User user = new User();
-                    user.setId(rs.getInt("id"));
-                    user.setDisplayname(rs.getString("displayname"));
-                    user.setUsername(rs.getString("username"));
-                    user.setEmail(rs.getString("email"));
-                    user.setCreatedDate(rs.getString("created_date"));
-                    users.add(user);
-                }
-            } finally {
-                // Reset ROWCOUNT to 0 to avoid affecting other queries
-                stmt.execute("SET ROWCOUNT 0");
+            while (rs.next()) {
+                User user = new User();
+                user.setId(rs.getInt("id"));
+                user.setDisplayname(rs.getString("displayname"));
+                user.setUsername(rs.getString("username"));
+                user.setEmail(rs.getString("email"));
+                user.setCreatedDate(rs.getString("created_date"));
+                users.add(user);
             }
         }
         return users;

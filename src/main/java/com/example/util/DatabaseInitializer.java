@@ -4,13 +4,17 @@ import java.sql.Connection;
 import java.sql.Statement;
 import java.sql.SQLException;
 
+/**
+ * Database initializer for Azure SQL Database
+ * Creates tables and sample data if they don't exist
+ */
 public class DatabaseInitializer {
     
     public static void initializeDatabase() {
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement()) {
             
-            // Check if table exists, if not create it
+            // Check if table exists using Azure SQL Database system views
             try {
                 stmt.execute("SELECT COUNT(*) FROM users");
                 System.out.println("Table 'users' already exists.");
@@ -19,8 +23,9 @@ public class DatabaseInitializer {
                 // Table doesn't exist, create it
                 System.out.println("Creating 'users' table...");
                 
+                // Azure SQL Database supports IDENTITY syntax (compatible with Sybase)
                 stmt.execute("CREATE TABLE users (" +
-                    "id INT IDENTITY PRIMARY KEY, " +
+                    "id INT IDENTITY(1,1) PRIMARY KEY, " +
                     "username VARCHAR(50) NOT NULL, " +
                     "firstname VARCHAR(50), " +
                     "lastname VARCHAR(50), " +
