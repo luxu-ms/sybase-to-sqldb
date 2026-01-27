@@ -81,6 +81,34 @@
                     <target>1.8</target>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.cargo</groupId>
+                <artifactId>cargo-maven3-plugin</artifactId>
+                <version>1.10.10</version>
+                <configuration>
+                    <container>
+                        <containerId>tomcat9x</containerId>
+                        <type>installed</type>
+                        <artifactInstaller>
+                            <groupId>org.apache.tomcat</groupId>
+                            <artifactId>tomcat</artifactId>
+                            <version>9.0.80</version>
+                        </artifactInstaller>
+                        <systemProperties>
+                            <AZURE_SQL_SERVER>localhost</AZURE_SQL_SERVER>
+                            <AZURE_SQL_DATABASE>testdb</AZURE_SQL_DATABASE>
+                            <AZURE_SQL_USERNAME>sa</AZURE_SQL_USERNAME>
+                            <AZURE_SQL_PASSWORD>Password123!</AZURE_SQL_PASSWORD>
+                        </systemProperties>
+                    </container>
+                    <configuration>
+                        <properties>
+                            <cargo.servlet.port>8080</cargo.servlet.port>
+                            <cargo.tomcat.connector.maxHttpHeaderSize>65536</cargo.tomcat.connector.maxHttpHeaderSize>
+                        </properties>
+                    </configuration>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

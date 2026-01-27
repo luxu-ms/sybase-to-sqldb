@@ -13,28 +13,55 @@ public class DatabaseConnection {
         // Azure SQL Database JDBC Driver
         dataSource.setDriverClassName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
         
-        // Azure SQL Database connection string with Managed Identity authentication
-        // Format: jdbc:sqlserver://<server>.database.windows.net:1433;databaseName=<database>;authentication=ActiveDirectoryMSI;msiClientId=<client-id>
-        // Replace placeholders with your actual Azure SQL Database server, database name, and managed identity client ID
+        // Get connection parameters from environment variables
         String server = System.getenv("AZURE_SQL_SERVER"); // e.g., "myserver.database.windows.net"
         String database = System.getenv("AZURE_SQL_DATABASE"); // e.g., "testdb"
         String msiClientId = System.getenv("AZURE_MANAGED_IDENTITY_CLIENT_ID"); // User-assigned managed identity client ID
+        String sqlUsername = System.getenv("AZURE_SQL_USERNAME"); // SQL authentication username (for local dev)
+        String sqlPassword = System.getenv("AZURE_SQL_PASSWORD"); // SQL authentication password (for local dev)
         
-        // Construct the connection URL with managed identity authentication
-        String connectionUrl = String.format(
-            "jdbc:sqlserver://%s:1433;databaseName=%s;authentication=ActiveDirectoryMSI;msiClientId=%s;encrypt=true;trustServerCertificate=false;loginTimeout=30;",
-            server != null ? server : "your-server.database.windows.net",
-            database != null ? database : "testdb",
-            msiClientId != null ? msiClientId : "your-managed-identity-client-id"
-        );
+        // Determine authentication method: Prioritize SQL Authentication for local dev, fallback to Managed Identity for Azure
+        boolean useSqlAuth = sqlUsername != null && !sqlUsername.isEmpty() && sqlPassword != null && !sqlPassword.isEmpty();
+        boolean useManagedIdentity = !useSqlAuth && (msiClientId != null && !msiClientId.isEmpty());
         
-        dataSource.setUrl(connectionUrl);
+        String connectionUrl;
         
-        // Note: Username and password are not needed when using Managed Identity authentication
-        // For Service Principal authentication (alternative), use:
-        // - authentication=ActiveDirectoryServicePrincipal
-        // - Set username to: <client-id>@<tenant-id>
-        // - Set password to: <client-secret>
+        if (useSqlAuth) {
+            // Use SQL Authentication (for local development)
+            System.out.println("Using Azure SQL Database with SQL Authentication (username/password)");
+            connectionUrl = String.format(
+                "jdbc:sqlserver://%s:1433;databaseName=%s;encrypt=true;trustServerCertificate=false;loginTimeout=30;",
+                server != null ? server : "your-server.database.windows.net",
+                database != null ? database : "testdb"
+            );
+            dataSource.setUrl(connectionUrl);
+            dataSource.setUsername(sqlUsername);
+            dataSource.setPassword(sqlPassword);
+        } else if (useManagedIdentity) {
+            // Use Managed Identity authentication (for Azure deployment)
+            System.out.println("Using Azure SQL Database with Managed Identity authentication");
+            connectionUrl = String.format(
+                "jdbc:sqlserver://%s:1433;databaseName=%s;authentication=ActiveDirectoryMSI;msiClientId=%s;encrypt=true;trustServerCertificate=false;loginTimeout=30;",
+                server != null ? server : "your-server.database.windows.net",
+                database != null ? database : "testdb",
+                msiClientId
+            );
+            dataSource.setUrl(connectionUrl);
+        } else {
+            // No valid credentials provided
+            System.err.println("WARNING: No valid Azure SQL credentials found!");
+            System.err.println("Please set one of the following:");
+            System.err.println("  1. AZURE_MANAGED_IDENTITY_CLIENT_ID (for Managed Identity authentication)");
+            System.err.println("  2. AZURE_SQL_USERNAME and AZURE_SQL_PASSWORD (for SQL authentication)");
+            
+            // Set a default connection URL to prevent null pointer exceptions
+            connectionUrl = String.format(
+                "jdbc:sqlserver://%s:1433;databaseName=%s;encrypt=true;trustServerCertificate=false;loginTimeout=30;",
+                server != null ? server : "your-server.database.windows.net",
+                database != null ? database : "testdb"
+            );
+            dataSource.setUrl(connectionUrl);
+        }
         
         // Connection pool settings
         dataSource.setInitialSize(5);
