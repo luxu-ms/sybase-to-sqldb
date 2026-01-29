@@ -1,17 +1,29 @@
-version: '3.8'
-
-services:
-  sybase:
-    image: datagrip/sybase:16.0
-    container_name: sybase-ase
-    ports:
-      - "5000:5000"
-    environment:
-      - SYBASE_USER=sa
-      - SYBASE_PASSWORD=myPassword
-      - SYBASE_DB=testdb
-    volumes:
-      - sybase-data:/opt/sap/data
-
-volumes:
-  sybase-data:
+# Docker Compose Configuration
+# Note: This application now uses Azure SQL Database instead of a local database container.
+# 
+# To connect to Azure SQL Database:
+# 1. Set environment variables:
+#    - AZURE_SQL_SERVER: Your Azure SQL server name (e.g., myserver.database.windows.net)
+#    - AZURE_SQL_DATABASE: Your database name (e.g., testdb)
+# 2. Ensure your Azure SQL Database has managed identity enabled
+# 3. Grant necessary permissions to the managed identity on the database
+#
+# For local development/testing, you can use Azure SQL Database or SQL Server container:
+# Uncomment the following section to use SQL Server in a container for local development
+#
+# version: '3.8'
+# services:
+#   sqlserver:
+#     image: mcr.microsoft.com/mssql/server:2022-latest
+#     container_name: sqlserver-dev
+#     ports:
+#       - "1433:1433"
+#     environment:
+#       - ACCEPT_EULA=Y
+#       - SA_PASSWORD=YourStrong!Passw0rd
+#       - MSSQL_PID=Developer
+#     volumes:
+#       - sqlserver-data:/var/opt/mssql
+#
+# volumes:
+#   sqlserver-data:

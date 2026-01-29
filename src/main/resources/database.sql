@@ -1,4 +1,4 @@
--- Sybase Database Schema
+-- Azure SQL Database Schema
 -- Sample table for the application
 
 -- Create users table
