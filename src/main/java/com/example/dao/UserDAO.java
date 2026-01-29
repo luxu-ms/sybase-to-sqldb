@@ -2,7 +2,6 @@ package com.example.dao;
 
 import com.example.model.User;
 import com.example.util.DatabaseConnection;
-import com.example.util.SampleSQL;
 
 import java.sql.*;
 import java.util.ArrayList;
