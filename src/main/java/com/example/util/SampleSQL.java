@@ -14,9 +14,15 @@ public class SampleSQL {
         "    created_date DATETIME DEFAULT GETDATE()" +
         ")";
     
-    // Scenario 2: Date Functions - GETDATE()
-    public static final String SELECT_CURRENT_DATE = 
-        "SELECT GETDATE() as current_date";
+    // Scenario 2: TEXT and IMAGE Data Types (Sybase ASE)
+    public static final String CREATE_TABLE_WITH_TEXT = 
+        "CREATE TABLE documents (" +
+        "    id INT IDENTITY PRIMARY KEY," +
+        "    title VARCHAR(200) NOT NULL," +
+        "    content TEXT," +
+        "    attachment IMAGE," +
+        "    created_date DATETIME DEFAULT GETDATE()" +
+        ")";
     
     // Scenario 3: String Concatenation
     public static final String CONCAT_COLUMNS = 
@@ -32,23 +38,20 @@ public class SampleSQL {
     public static final String SELECT_WITH_ISNULL = 
         "SELECT id, username, ISNULL(email, 'no-email@example.com') as email FROM users";
     
-    // Scenario 6: Stored Procedure with Output Parameter
-    public static final String CREATE_PROCEDURE_WITH_OUTPUT = 
-        "CREATE PROCEDURE get_user_count " +
-        "    @count INT OUTPUT " +
-        "AS " +
-        "BEGIN " +
-        "    SELECT @count = COUNT(*) FROM users " +
-        "END";
+    // Scenario 6: DATETIME vs DATETIME2 (Sybase ASE)
+    public static final String CREATE_TABLE_WITH_DATETIME = 
+        "CREATE TABLE events (" +
+        "    id INT IDENTITY PRIMARY KEY," +
+        "    event_name VARCHAR(100) NOT NULL," +
+        "    event_date DATETIME," +  // Sybase DATETIME - 1/300 second precision
+        "    small_date SMALLDATETIME," +  // 1 minute precision
+        "    created_at DATETIME DEFAULT GETDATE()" +
+        ")";
     
-    // Scenario 7: Temporary Tables
-    public static final String CREATE_TEMP_TABLE = 
-        "CREATE TABLE #temp_users (" +
-        "    id INT," +
-        "    username VARCHAR(50)," +
-        "    email VARCHAR(100)" +
-        "); " +
-        "INSERT INTO #temp_users SELECT id, username, email FROM users WHERE created_date > DATEADD(day, -30, GETDATE())";
+    // Scenario 7: Get Last Identity Value (Sybase ASE)
+    public static final String INSERT_AND_GET_IDENTITY = 
+        "INSERT INTO users (username, email) VALUES ('newuser', 'newuser@example.com'); " +
+        "SELECT @@IDENTITY as last_id";  // Sybase uses @@IDENTITY; Azure SQL has SCOPE_IDENTITY() which is safer
     
     // Scenario 8: Transaction with Error Handling
     public static final String TRANSACTION_WITH_ERROR_CHECK = 
@@ -59,12 +62,18 @@ public class SampleSQL {
         "    ELSE " +
         "        COMMIT TRANSACTION";
     
-    // Scenario 9: Data Type Conversion
-    public static final String CONVERT_DATA_TYPES = 
-        "SELECT " +
-        "    CONVERT(VARCHAR(10), id) as id_string, " +
-        "    CONVERT(VARCHAR(20), created_date, 120) as date_string " +
-        "FROM users";
+    // Scenario 9: Stored Procedure with Error Handling (Sybase ASE)
+    public static final String CREATE_PROCEDURE_WITH_ERROR = 
+        "CREATE PROCEDURE update_user_email " +
+        "    @user_id INT, " +
+        "    @new_email VARCHAR(100) " +
+        "AS " +
+        "BEGIN " +
+        "    UPDATE users SET email = @new_email WHERE id = @user_id " +
+        "    IF @@ERROR <> 0 " +  // Sybase error handling; Azure SQL recommends TRY...CATCH
+        "        RETURN -1 " +
+        "    RETURN 0 " +
+        "END";
     
     // Scenario 10: Pagination with TOP START AT (Sybase ASE 16.0+)
     public static final String SELECT_WITH_PAGINATION = 
