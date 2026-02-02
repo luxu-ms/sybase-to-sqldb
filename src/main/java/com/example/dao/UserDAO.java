@@ -57,7 +57,7 @@ public class UserDAO {
     }
     
     public boolean addUser(User user) throws SQLException {
-        String query = "INSERT INTO users (username, firstname, lastname, email, created_date) VALUES (?, ?, ?, ?, SYSDATETIME())";  // Changed from GETDATE() to SYSDATETIME()
+        String query = "INSERT INTO users (username, firstname, lastname, email) VALUES (?, ?, ?, ?)";  // Let database DEFAULT handle created_date
         
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {

@@ -1,7 +1,5 @@
 package com.example.util;
 
-import com.azure.identity.DefaultAzureCredentialBuilder;
-import com.microsoft.sqlserver.jdbc.SQLServerDataSource;
 import org.apache.commons.dbcp2.BasicDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;

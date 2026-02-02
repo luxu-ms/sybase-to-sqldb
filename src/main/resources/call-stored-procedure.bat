@@ -15,7 +15,7 @@ REM For Azure Managed Identity (recommended for production):
 REM Use Azure CLI authentication: az login
 REM Then execute: sqlcmd -S %AZURE_SQL_SERVER% -d %AZURE_SQL_DATABASE% -G -i stored-procedure.sql -o stored-procedure-output.log
 
-echo Note: Azure SQL Database uses sqlcmd instead of Sybase isql
+echo Note: Use sqlcmd for Azure SQL Database
 echo For Managed Identity authentication, ensure you are logged in via Azure CLI (az login)
 echo Then run: sqlcmd -S %AZURE_SQL_SERVER% -d %AZURE_SQL_DATABASE% -G -i stored-procedure.sql -o stored-procedure-output.log
 

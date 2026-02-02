@@ -1,7 +1,7 @@
 package com.example.util;
 
 /**
- * Azure SQL Database SQL statements (migrated from Sybase ASE)
+ * Azure SQL Database SQL statements
  */
 public class SampleSQL {
     
