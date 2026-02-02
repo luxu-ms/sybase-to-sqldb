@@ -21,3 +21,21 @@ INSERT INTO users (username, firstname, lastname, email) VALUES ('bob_wilson', '
 
 -- Grant permissions (adjust as needed)
 -- GRANT SELECT, INSERT, UPDATE, DELETE ON users TO your_username;
+
+-- TEXT and IMAGE Data Types (Sybase ASE)
+CREATE TABLE documents (
+    id INT IDENTITY PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    content TEXT,
+    attachment IMAGE,
+    created_date DATETIME DEFAULT GETDATE()
+);
+
+-- DATETIME vs DATETIME2 (Sybase ASE)
+CREATE TABLE events (
+    id INT IDENTITY PRIMARY KEY,
+    event_name VARCHAR(100) NOT NULL,
+    event_date DATETIME,  -- Sybase DATETIME - 1/300 second precision
+    small_date SMALLDATETIME,  -- 1 minute precision
+    created_at DATETIME DEFAULT GETDATE()
+);
