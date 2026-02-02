@@ -57,7 +57,7 @@ public class UserDAO {
     }
     
     public boolean addUser(User user) throws SQLException {
-        String query = "INSERT INTO users (username, firstname, lastname, email, created_date) VALUES (?, ?, ?, ?, GETDATE())";
+        String query = "INSERT INTO users (username, firstname, lastname, email, created_date) VALUES (?, ?, ?, ?, SYSDATETIME())";  // Changed from GETDATE() to SYSDATETIME()
         
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -105,11 +105,10 @@ public class UserDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement()) {
             
-            // Execute the Sybase-specific TOP query using CONCAT_COLUMNS pattern
-            // Note: jTDS doesn't support multiple statements in one execute(), so we split them
-            stmt.execute("SET ROWCOUNT 3");
+            // Azure SQL Database: Use TOP N directly in SELECT instead of SET ROWCOUNT
+            String query = "SELECT TOP 3 id, firstname + ' ' + lastname as displayname, username, email, created_date FROM users ORDER BY id";
             
-            try (ResultSet rs = stmt.executeQuery(SampleSQL.CONCAT_COLUMNS + " ORDER BY id")) {
+            try (ResultSet rs = stmt.executeQuery(query)) {
                 while (rs.next()) {
                     User user = new User();
                     user.setId(rs.getInt("id"));
@@ -119,9 +118,6 @@ public class UserDAO {
                     user.setCreatedDate(rs.getString("created_date"));
                     users.add(user);
                 }
-            } finally {
-                // Reset ROWCOUNT to 0 to avoid affecting other queries
-                stmt.execute("SET ROWCOUNT 0");
             }
         }
         return users;

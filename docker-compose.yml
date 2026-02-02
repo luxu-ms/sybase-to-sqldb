@@ -1,17 +1,27 @@
 version: '3.8'
 
 services:
-  sybase:
-    image: datagrip/sybase:16.0
-    container_name: sybase-ase
-    ports:
-      - "5000:5000"
-    environment:
-      - SYBASE_USER=sa
-      - SYBASE_PASSWORD=myPassword
-      - SYBASE_DB=testdb
-    volumes:
-      - sybase-data:/opt/sap/data
+  # Azure SQL Database is a cloud service - no local container needed
+  # For local development, consider using SQL Server in Docker:
+  # 
+  # sqlserver:
+  #   image: mcr.microsoft.com/mssql/server:2022-latest
+  #   container_name: azure-sql-dev
+  #   ports:
+  #     - "1433:1433"
+  #   environment:
+  #     - ACCEPT_EULA=Y
+  #     - SA_PASSWORD=YourStrong@Passw0rd
+  #     - MSSQL_DB=testdb
+  #   volumes:
+  #     - mssql-data:/var/opt/mssql
+  #
+  # Note: For production, use actual Azure SQL Database with managed identity
+  
+  # Placeholder - Azure SQL Database connection details should be configured in application
+  # Connection string example:
+  # jdbc:sqlserver://<server-name>.database.windows.net:1433;database=<database-name>;authentication=ActiveDirectoryMSI;
 
-volumes:
-  sybase-data:
+# volumes:
+#   mssql-data:
+

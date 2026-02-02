@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sybase Web Application</title>
+    <title>Azure SQL Database Web Application</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -45,8 +45,8 @@
 </head>
 <body>
     <div class="container">
-        <h1>Welcome to Sybase Web Application</h1>
-        <p>This is a Java web application using JSP, running on Tomcat with Sybase database.</p>
+        <h1>Welcome to Azure SQL Database Web Application</h1>
+        <p>This is a Java web application using JSP, running on Tomcat with Azure SQL Database.</p>
         
         <ul class="menu">
             <li><a href="users?action=list">Manage Users</a></li>

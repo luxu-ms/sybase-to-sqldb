@@ -19,13 +19,14 @@ public class DatabaseInitializer {
                 // Table doesn't exist, create it
                 System.out.println("Creating 'users' table...");
                 
+                // Azure SQL Database compatible table creation
                 stmt.execute("CREATE TABLE users (" +
-                    "id INT IDENTITY PRIMARY KEY, " +
+                    "id INT IDENTITY(1,1) PRIMARY KEY, " +
                     "username VARCHAR(50) NOT NULL, " +
                     "firstname VARCHAR(50), " +
                     "lastname VARCHAR(50), " +
                     "email VARCHAR(100) NOT NULL, " +
-                    "created_date DATETIME DEFAULT GETDATE())");
+                    "created_date DATETIME2 DEFAULT SYSDATETIME())");  // Changed from DATETIME to DATETIME2, GETDATE() to SYSDATETIME()
                 
                 stmt.execute("CREATE INDEX idx_username ON users(username)");
                 
@@ -43,3 +44,4 @@ public class DatabaseInitializer {
         }
     }
 }
+
