@@ -107,8 +107,8 @@ public class UserDAO {
             
             // Use Azure SQL Database standard TOP clause (migrated from SET ROWCOUNT)
             // Old Sybase approach: SET ROWCOUNT 3; SELECT...; SET ROWCOUNT 0
-            // New approach: Use TOP clause directly in SELECT statement
-            String query = "SELECT TOP 3 id, firstname + ' ' + lastname as displayname, username, email, created_date FROM users ORDER BY id";
+            // New approach: Use TOP clause directly in SELECT statement with CONCAT_COLUMNS
+            String query = "SELECT TOP 3 " + SampleSQL.CONCAT_COLUMNS.substring(SampleSQL.CONCAT_COLUMNS.indexOf("id"));
             
             try (ResultSet rs = stmt.executeQuery(query)) {
                 while (rs.next()) {

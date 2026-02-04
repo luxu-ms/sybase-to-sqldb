@@ -14,22 +14,32 @@ public class DatabaseConnection {
         dataSource.setDriverClassName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
         
         // Azure SQL Database connection with Managed Identity (Passwordless)
-        // TODO: Replace placeholders with actual Azure SQL Database server name, database name, and managed identity client ID
-        // Example: jdbc:sqlserver://myserver.database.windows.net:1433;database=mydb;authentication=ActiveDirectoryMSI;msiClientId=<client-id>
-        dataSource.setUrl("jdbc:sqlserver://<server-name>.database.windows.net:1433;" +
-                "database=<database-name>;" +
+        // Configuration via environment variables for security and flexibility
+        String serverName = System.getenv("AZURE_SQL_SERVER");
+        String databaseName = System.getenv("AZURE_SQL_DATABASE");
+        String msiClientId = System.getenv("AZURE_SQL_MSI_CLIENT_ID");
+        
+        if (serverName == null || databaseName == null || msiClientId == null) {
+            throw new IllegalStateException("Required environment variables not set: " +
+                "AZURE_SQL_SERVER, AZURE_SQL_DATABASE, AZURE_SQL_MSI_CLIENT_ID");
+        }
+        
+        dataSource.setUrl(String.format("jdbc:sqlserver://%s.database.windows.net:1433;" +
+                "database=%s;" +
                 "authentication=ActiveDirectoryMSI;" +
-                "msiClientId=<managed-identity-client-id>;" +
+                "msiClientId=%s;" +
                 "encrypt=true;" +
                 "trustServerCertificate=false;" +
                 "hostNameInCertificate=*.database.windows.net;" +
-                "loginTimeout=30;");
+                "loginTimeout=30;", serverName, databaseName, msiClientId));
         
         // Note: No username/password needed with Managed Identity authentication
-        // Alternative: For Service Principal authentication, use:
-        // dataSource.setUrl("jdbc:sqlserver://<server>.database.windows.net:1433;" +
-        //     "database=<database>;authentication=ActiveDirectoryServicePrincipal;" +
-        //     "user=<client-id>;password=<client-secret>;encrypt=true");
+        // Alternative: For Service Principal authentication, use environment variables:
+        // String clientId = System.getenv("AZURE_SQL_CLIENT_ID");
+        // String clientSecret = System.getenv("AZURE_SQL_CLIENT_SECRET");
+        // dataSource.setUrl(String.format("jdbc:sqlserver://%s.database.windows.net:1433;" +
+        //     "database=%s;authentication=ActiveDirectoryServicePrincipal;" +
+        //     "user=%s;password=%s;encrypt=true", serverName, databaseName, clientId, clientSecret));
         
         // Connection pool settings
         dataSource.setInitialSize(5);
