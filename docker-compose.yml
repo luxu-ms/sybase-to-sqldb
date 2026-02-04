@@ -1,17 +1,10 @@
-version: '3.8'
+# This application now uses Azure SQL Database with Managed Identity authentication.
+# For local development and testing, please use an Azure SQL Database instance.
+# See AZURE_CONFIG.md for configuration instructions.
 
-services:
-  sybase:
-    image: datagrip/sybase:16.0
-    container_name: sybase-ase
-    ports:
-      - "5000:5000"
-    environment:
-      - SYBASE_USER=sa
-      - SYBASE_PASSWORD=myPassword
-      - SYBASE_DB=testdb
-    volumes:
-      - sybase-data:/opt/sap/data
+# To connect to Azure SQL Database:
+# 1. Create an Azure SQL Database instance
+# 2. Set environment variables (AZURE_SQL_SERVER, AZURE_SQL_DATABASE, AZURE_SQL_MSI_CLIENT_ID)
+# 3. Run the application with: mvn cargo:run
 
-volumes:
-  sybase-data:
+# Note: Docker Compose is not needed for Azure SQL Database connectivity.
