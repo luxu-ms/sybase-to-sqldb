@@ -1,5 +1,5 @@
--- Sybase Database Schema
--- Sample table for the application
+-- Azure SQL Database Schema
+-- Sample table for the application (migrated from Sybase ASE)
 
 -- Create users table
 CREATE TABLE users (
@@ -22,20 +22,24 @@ INSERT INTO users (username, firstname, lastname, email) VALUES ('bob_wilson', '
 -- Grant permissions (adjust as needed)
 -- GRANT SELECT, INSERT, UPDATE, DELETE ON users TO your_username;
 
--- TEXT and IMAGE Data Types (Sybase ASE)
+-- TEXT and IMAGE Data Types (migrated from Sybase ASE)
+-- Old Sybase: content TEXT, attachment IMAGE
+-- New Azure SQL: VARCHAR(MAX), VARBINARY(MAX)
 CREATE TABLE documents (
     id INT IDENTITY PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
-    content TEXT,
-    attachment IMAGE,
+    content VARCHAR(MAX),           -- Migrated from TEXT to VARCHAR(MAX)
+    attachment VARBINARY(MAX),      -- Migrated from IMAGE to VARBINARY(MAX)
     created_date DATETIME DEFAULT GETDATE()
 );
 
--- DATETIME vs DATETIME2 (Sybase ASE)
+-- DATETIME vs DATETIME2 (Azure SQL Database)
+-- Azure SQL Database supports both DATETIME and DATETIME2
+-- DATETIME2 provides higher precision (100 nanoseconds vs 1/300 second)
 CREATE TABLE events (
     id INT IDENTITY PRIMARY KEY,
     event_name VARCHAR(100) NOT NULL,
-    event_date DATETIME,  -- Sybase DATETIME - 1/300 second precision
-    small_date SMALLDATETIME,  -- 1 minute precision
+    event_date DATETIME,       -- Compatible with Azure SQL
+    small_date SMALLDATETIME,  -- Compatible with Azure SQL
     created_at DATETIME DEFAULT GETDATE()
 );

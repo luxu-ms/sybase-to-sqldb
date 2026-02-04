@@ -9,10 +9,27 @@ public class DatabaseConnection {
     
     static {
         dataSource = new BasicDataSource();
-        dataSource.setDriverClassName("net.sourceforge.jtds.jdbc.Driver");
-        dataSource.setUrl("jdbc:jtds:sybase://localhost:5000/testdb");
-        dataSource.setUsername("sa");
-        dataSource.setPassword("myPassword");
+        
+        // Microsoft JDBC Driver for SQL Server
+        dataSource.setDriverClassName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+        
+        // Azure SQL Database connection with Managed Identity (Passwordless)
+        // TODO: Replace placeholders with actual Azure SQL Database server name, database name, and managed identity client ID
+        // Example: jdbc:sqlserver://myserver.database.windows.net:1433;database=mydb;authentication=ActiveDirectoryMSI;msiClientId=<client-id>
+        dataSource.setUrl("jdbc:sqlserver://<server-name>.database.windows.net:1433;" +
+                "database=<database-name>;" +
+                "authentication=ActiveDirectoryMSI;" +
+                "msiClientId=<managed-identity-client-id>;" +
+                "encrypt=true;" +
+                "trustServerCertificate=false;" +
+                "hostNameInCertificate=*.database.windows.net;" +
+                "loginTimeout=30;");
+        
+        // Note: No username/password needed with Managed Identity authentication
+        // Alternative: For Service Principal authentication, use:
+        // dataSource.setUrl("jdbc:sqlserver://<server>.database.windows.net:1433;" +
+        //     "database=<database>;authentication=ActiveDirectoryServicePrincipal;" +
+        //     "user=<client-id>;password=<client-secret>;encrypt=true");
         
         // Connection pool settings
         dataSource.setInitialSize(5);
@@ -20,7 +37,7 @@ public class DatabaseConnection {
         dataSource.setMaxIdle(5);
         dataSource.setMinIdle(2);
         
-        // Use validation query instead of isValid() for jTDS compatibility
+        // Validation query for Azure SQL Database
         dataSource.setValidationQuery("SELECT 1");
         dataSource.setTestOnBorrow(true);
         dataSource.setTestWhileIdle(true);
