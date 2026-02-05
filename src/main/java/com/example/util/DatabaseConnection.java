@@ -12,8 +12,7 @@ public class DatabaseConnection {
         dataSource = new BasicDataSource();
         dataSource.setDriverClassName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
         
-        // Azure SQL Database connection string with managed identity
-        // Format: jdbc:sqlserver://<server>.database.windows.net:1433;database=<database>;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;Authentication=ActiveDirectoryMSI;
+        // Get connection details from environment variables
         String server = System.getenv("AZURE_SQL_SERVER"); // e.g., myserver.database.windows.net
         String database = System.getenv("AZURE_SQL_DATABASE"); // e.g., testdb1
         
@@ -21,26 +20,41 @@ public class DatabaseConnection {
         if (server == null) server = "localhost";
         if (database == null) database = "testdb1";
         
-        String connectionUrl = String.format(
-            "jdbc:sqlserver://%s:1433;database=%s;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;Authentication=ActiveDirectoryMSI;",
-            server, database
-        );
+        // Detect if running in Azure environment or locally
+        boolean isAzureEnvironment = server != null && !server.equals("localhost") && server.contains(".database.windows.net");
         
-        // Alternative: Use Service Principal authentication (uncomment and configure)
-        // String clientId = System.getenv("AZURE_CLIENT_ID");
-        // String tenantId = System.getenv("AZURE_TENANT_ID");
-        // String clientSecret = System.getenv("AZURE_CLIENT_SECRET");
-        // String connectionUrl = String.format(
-        //     "jdbc:sqlserver://%s:1433;database=%s;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;Authentication=ActiveDirectoryServicePrincipal;",
-        //     server, database
-        // );
+        String connectionUrl;
+        if (isAzureEnvironment) {
+            // Azure SQL Database with managed identity authentication
+            connectionUrl = String.format(
+                "jdbc:sqlserver://%s:1433;database=%s;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;Authentication=ActiveDirectoryMSI;",
+                server, database
+            );
+            
+            // Alternative: Use Service Principal authentication (uncomment and configure)
+            // String clientId = System.getenv("AZURE_CLIENT_ID");
+            // String tenantId = System.getenv("AZURE_TENANT_ID");
+            // String clientSecret = System.getenv("AZURE_CLIENT_SECRET");
+            // connectionUrl = String.format(
+            //     "jdbc:sqlserver://%s:1433;database=%s;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;Authentication=ActiveDirectoryServicePrincipal;",
+            //     server, database
+            // );
+        } else {
+            // Local development with SQL authentication
+            connectionUrl = String.format(
+                "jdbc:sqlserver://%s:1433;database=%s;encrypt=true;trustServerCertificate=true;loginTimeout=30;",
+                server, database
+            );
+            
+            // Use username/password for local development
+            String username = System.getenv("AZURE_SQL_USERNAME");
+            String password = System.getenv("AZURE_SQL_PASSWORD");
+            
+            if (username != null) dataSource.setUsername(username);
+            if (password != null) dataSource.setPassword(password);
+        }
         
         dataSource.setUrl(connectionUrl);
-        
-        // No username/password needed for managed identity
-        // For local development with username/password, set these environment variables:
-        // dataSource.setUsername(System.getenv("AZURE_SQL_USERNAME"));
-        // dataSource.setPassword(System.getenv("AZURE_SQL_PASSWORD"));
         
         // Connection pool settings
         dataSource.setInitialSize(5);
