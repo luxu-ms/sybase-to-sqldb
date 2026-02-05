@@ -1,8 +1,5 @@
 package com.example.util;
 
-import com.azure.identity.DefaultAzureCredential;
-import com.azure.identity.DefaultAzureCredentialBuilder;
-import com.microsoft.sqlserver.jdbc.SQLServerDataSource;
 import org.apache.commons.dbcp2.BasicDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -13,10 +10,6 @@ public class DatabaseConnection {
     static {
         try {
             // Use passwordless authentication with Azure Managed Identity
-            DefaultAzureCredential credential = new DefaultAzureCredentialBuilder().build();
-            String accessToken = credential.getToken(new com.azure.core.credential.TokenRequestContext()
-                .addScopes("https://database.windows.net/.default")).block().getToken();
-            
             dataSource = new BasicDataSource();
             dataSource.setDriverClassName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
             
