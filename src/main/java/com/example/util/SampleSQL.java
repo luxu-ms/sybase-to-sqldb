@@ -5,7 +5,7 @@ package com.example.util;
  */
 public class SampleSQL {
     
-    // Scenario 1: String Concatenation (compatible with both Sybase and Azure SQL)
+    // Scenario 1: String Concatenation (Azure SQL Database standard syntax)
     public static final String CONCAT_COLUMNS = 
         "SELECT id, firstname + ' ' + lastname as displayname, username, email, created_date FROM users";
     
@@ -13,7 +13,7 @@ public class SampleSQL {
     public static final String SELECT_TOP_WITH_ROWCOUNT = 
         "SELECT TOP 10 * FROM users ORDER BY id";
     
-    // Scenario 3: ISNULL Function (compatible with both Sybase and Azure SQL)
+    // Scenario 3: ISNULL Function (Azure SQL Database standard function)
     public static final String SELECT_WITH_ISNULL = 
         "SELECT id, username, ISNULL(email, 'no-email@example.com') as email FROM users";
 
