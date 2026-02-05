@@ -1,11 +1,11 @@
-# Sybase Web Application
+# Azure SQL Database Web Application
 
-A Java web application using JSP, Servlet, and Sybase database, designed to run on Apache Tomcat.
+A Java web application using JSP, Servlet, and Azure SQL Database, designed to run on Apache Tomcat.
 
 ## Project Structure
 
 ```
-sybase-to-sqldb/
+azure-sql-web-app/
 ├── src/
 │   ├── main/
 │   │   ├── java/
@@ -29,7 +29,7 @@ sybase-to-sqldb/
 - JDK 11 or higher
 - Apache Maven 3.6+
 - Apache Tomcat 9.0+
-- Sybase ASE database
+- Azure SQL Database
 
 ## Configuration
 
@@ -37,21 +37,14 @@ sybase-to-sqldb/
 
 1. Execute the SQL script in `src/main/resources/database.sql` to create the required tables
 2. Update database connection settings in `src/main/java/com/example/util/DatabaseConnection.java`:
-   - URL: `jdbc:sybase:Tds:localhost:5000/database_name`
-   - Username: your database username
-   - Password: your database password
+   - URL: `jdbc:sqlserver://<server-name>.database.windows.net:1433;database=<database-name>;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;`
+   - Authentication: Managed Identity (user-assigned)
 
-### Sybase JDBC Driver
+### Authentication
 
-The Sybase jConnect JDBC driver (jconn4.jar) is specified in the pom.xml. If it's not available in Maven Central, you need to:
+The application uses passwordless authentication with user-assigned managed identity for Azure SQL Database. The Microsoft SQL Server JDBC Driver and Azure Identity libraries are included in the pom.xml.
 
-1. Download jconn4.jar from Sybase/SAP
-2. Install it to your local Maven repository:
-```bash
-mvn install:install-file -Dfile=jconn4.jar -DgroupId=com.sybase.jdbc4.jdbc -DartifactId=jconn4 -Dversion=7.0 -Dpackaging=jar
-```
-
-Or place it in your Tomcat's `lib` folder.
+For local development or service principal authentication, you can configure alternative authentication methods as documented in the code comments.
 
 ## Build and Deploy
 
@@ -61,13 +54,13 @@ Or place it in your Tomcat's `lib` folder.
 mvn clean package
 ```
 
-This will create `sybase-web-app.war` in the `target` directory.
+This will create `azure-sql-web-app.war` in the `target` directory.
 
 ### Deploy to Tomcat
 
 1. Copy the WAR file to Tomcat's `webapps` directory:
 ```bash
-cp target/sybase-web-app.war $TOMCAT_HOME/webapps/
+cp target/azure-sql-web-app.war $TOMCAT_HOME/webapps/
 ```
 
 2. Start Tomcat:
@@ -76,7 +69,7 @@ $TOMCAT_HOME/bin/startup.sh   # Linux/Mac
 $TOMCAT_HOME/bin/startup.bat  # Windows
 ```
 
-3. Access the application at: `http://localhost:8080/sybase-web-app/`
+3. Access the application at: `http://localhost:8080/azure-sql-web-app/`
 
 ## Features
 
@@ -84,7 +77,8 @@ $TOMCAT_HOME/bin/startup.bat  # Windows
 - Connection pooling with Apache DBCP
 - JSP views with JSTL
 - Servlet-based MVC architecture
-- Sybase database integration
+- Azure SQL Database integration
+- Passwordless authentication with managed identity
 
 ## Application Endpoints
 
@@ -97,13 +91,15 @@ $TOMCAT_HOME/bin/startup.bat  # Windows
 ## Troubleshooting
 
 ### Connection Issues
-- Verify Sybase server is running and accessible
-- Check firewall settings
-- Verify database credentials in DatabaseConnection.java
+- Verify Azure SQL Database is accessible and firewall rules are configured
+- Check network connectivity and firewall settings
+- Verify managed identity has proper permissions on the Azure SQL Database
+- Ensure the managed identity client ID is correctly configured in DatabaseConnection.java
 
-### ClassNotFoundException for Sybase driver
-- Ensure jconn4.jar is in the classpath
-- Install the driver to Maven local repository as shown above
+### Authentication Issues
+- Verify the user-assigned managed identity is properly configured
+- Check that the managed identity has necessary SQL database roles assigned
+- Review Azure Identity library logs for authentication errors
 
 ### 404 Errors
 - Verify the WAR is deployed correctly in Tomcat
