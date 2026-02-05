@@ -11,7 +11,7 @@ public class ApplicationStartupListener implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         System.out.println("Application starting up - Initializing database...");
-        DatabaseInitializer.initializeDatabase();
+        // DatabaseInitializer.initializeDatabase();
     }
     
     @Override

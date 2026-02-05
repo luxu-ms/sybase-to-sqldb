@@ -10,9 +10,9 @@ public class DatabaseConnection {
     static {
         dataSource = new BasicDataSource();
         dataSource.setDriverClassName("net.sourceforge.jtds.jdbc.Driver");
-        dataSource.setUrl("jdbc:jtds:sybase://localhost:5000/testdb");
+        dataSource.setUrl("jdbc:jtds:sybase://localhost:5000/testdb1");
         dataSource.setUsername("sa");
-        dataSource.setPassword("myPassword");
+        dataSource.setPassword("Welcome1234!");
         
         // Connection pool settings
         dataSource.setInitialSize(5);
