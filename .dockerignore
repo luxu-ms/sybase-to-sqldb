@@ -1,0 +1,8 @@
+target/downloads
+target/cargo
+.git
+.github
+*.md
+.vscode
+.idea
+*.iml

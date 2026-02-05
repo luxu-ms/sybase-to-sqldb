@@ -15,6 +15,7 @@ public class DatabaseConnection {
         // Get connection details from environment variables
         String server = System.getenv("AZURE_SQL_SERVER"); // e.g., myserver.database.windows.net
         String database = System.getenv("AZURE_SQL_DATABASE"); // e.g., testdb1
+        String msiClientId = System.getenv("AZURE_SQL_MSI_CLIENT_ID"); // Client ID for user-assigned managed identity
         
         // Fallback for local development
         if (server == null) server = "localhost";
@@ -26,10 +27,19 @@ public class DatabaseConnection {
         String connectionUrl;
         if (isAzureEnvironment) {
             // Azure SQL Database with managed identity authentication
-            connectionUrl = String.format(
-                "jdbc:sqlserver://%s:1433;database=%s;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;Authentication=ActiveDirectoryMSI;",
-                server, database
-            );
+            if (msiClientId != null && !msiClientId.isEmpty()) {
+                // User-assigned managed identity with client ID
+                connectionUrl = String.format(
+                    "jdbc:sqlserver://%s:1433;database=%s;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;Authentication=ActiveDirectoryMSI;msiClientId=%s;",
+                    server, database, msiClientId
+                );
+            } else {
+                // System-assigned managed identity (no client ID needed)
+                connectionUrl = String.format(
+                    "jdbc:sqlserver://%s:1433;database=%s;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;Authentication=ActiveDirectoryMSI;",
+                    server, database
+                );
+            }
             
             // Alternative: Use Service Principal authentication (uncomment and configure)
             // String clientId = System.getenv("AZURE_CLIENT_ID");
