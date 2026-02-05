@@ -6,11 +6,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.example</groupId>
-    <artifactId>sybase-web-app</artifactId>
+    <artifactId>azure-sqldb-web-app</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>war</packaging>
 
-    <name>Sybase Web Application</name>
+    <name>Azure SQL Database Web Application</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -42,16 +42,23 @@
             <version>1.2</version>
         </dependency>
 
-        <!-- Sybase JDBC Driver (jConnect) - Using jTDS as open-source alternative -->
+        <!-- Microsoft JDBC Driver for SQL Server -->
         <dependency>
-            <groupId>net.sourceforge.jtds</groupId>
-            <artifactId>jtds</artifactId>
-            <version>1.3.1</version>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <version>12.8.1.jre8</version>
+        </dependency>
+
+        <!-- Azure Identity for Managed Identity Authentication -->
+        <dependency>
+            <groupId>com.azure</groupId>
+            <artifactId>azure-identity</artifactId>
+            <version>1.13.3</version>
         </dependency>
 
         <!-- Connection Pooling -->
         <dependency>
-            <groupId>org.apache.commons</groupId>
+            <groupIazure-sqldbapache.commons</groupId>
             <artifactId>commons-dbcp2</artifactId>
             <version>2.9.0</version>
         </dependency>
