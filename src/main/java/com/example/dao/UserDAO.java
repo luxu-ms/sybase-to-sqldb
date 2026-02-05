@@ -105,11 +105,11 @@ public class UserDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement()) {
             
-            // Execute the Sybase-specific TOP query using CONCAT_COLUMNS pattern
-            // Note: jTDS doesn't support multiple statements in one execute(), so we split them
-            stmt.execute("SET ROWCOUNT 3");
+            // Changed from SET ROWCOUNT to TOP clause for Azure SQL Database
+            String query = "SELECT TOP 3 id, firstname + ' ' + lastname as displayname, username, email, created_date " +
+                          "FROM users ORDER BY id";
             
-            try (ResultSet rs = stmt.executeQuery(SampleSQL.CONCAT_COLUMNS + " ORDER BY id")) {
+            try (ResultSet rs = stmt.executeQuery(query)) {
                 while (rs.next()) {
                     User user = new User();
                     user.setId(rs.getInt("id"));
@@ -119,9 +119,6 @@ public class UserDAO {
                     user.setCreatedDate(rs.getString("created_date"));
                     users.add(user);
                 }
-            } finally {
-                // Reset ROWCOUNT to 0 to avoid affecting other queries
-                stmt.execute("SET ROWCOUNT 0");
             }
         }
         return users;
