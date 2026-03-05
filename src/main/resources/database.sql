@@ -1,4 +1,4 @@
--- Sybase Database Schema
+-- Azure SQL Database Schema
 -- Sample table for the application
 
 -- Create users table
@@ -22,7 +22,7 @@ INSERT INTO users (username, firstname, lastname, email) VALUES ('bob_wilson', '
 -- Grant permissions (adjust as needed)
 -- GRANT SELECT, INSERT, UPDATE, DELETE ON users TO your_username;
 
--- TEXT and IMAGE Data Types (Sybase ASE)
+-- TEXT and IMAGE Data Types (Azure SQL Database)
 CREATE TABLE documents (
     id INT IDENTITY PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
@@ -31,11 +31,11 @@ CREATE TABLE documents (
     created_date DATETIME DEFAULT GETDATE()
 );
 
--- DATETIME vs DATETIME2 (Sybase ASE)
+-- DATETIME vs DATETIME2 (Azure SQL Database)
 CREATE TABLE events (
     id INT IDENTITY PRIMARY KEY,
     event_name VARCHAR(100) NOT NULL,
-    event_date DATETIME,  -- Sybase DATETIME - 1/300 second precision
+    event_date DATETIME,  -- Azure SQL DATETIME - millisecond precision
     small_date SMALLDATETIME,  -- 1 minute precision
     created_at DATETIME DEFAULT GETDATE()
 );
