@@ -9,10 +9,15 @@ public class DatabaseConnection {
     
     static {
         dataSource = new BasicDataSource();
-        dataSource.setDriverClassName("net.sourceforge.jtds.jdbc.Driver");
-        dataSource.setUrl("jdbc:jtds:sybase://localhost:5000/testdb1");
-        dataSource.setUsername("sa");
-        dataSource.setPassword("Welcome1234!");
+        dataSource.setDriverClassName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+        
+        // Passwordless authentication with user-assigned managed identity
+        // For service principal authentication, use: authentication=ActiveDirectoryServicePrincipal;user=<clientId>;password=<clientSecret>
+        dataSource.setUrl("jdbc:sqlserver://localhost:1433;database=testdb1;authentication=ActiveDirectoryManagedIdentity;");
+        
+        // No username/password needed for managed identity authentication
+        // dataSource.setUsername("sa");
+        // dataSource.setPassword("Welcome1234!");
         
         // Connection pool settings
         dataSource.setInitialSize(5);
@@ -20,7 +25,7 @@ public class DatabaseConnection {
         dataSource.setMaxIdle(5);
         dataSource.setMinIdle(2);
         
-        // Use validation query instead of isValid() for jTDS compatibility
+        // Validation query for Azure SQL Database
         dataSource.setValidationQuery("SELECT 1");
         dataSource.setTestOnBorrow(true);
         dataSource.setTestWhileIdle(true);

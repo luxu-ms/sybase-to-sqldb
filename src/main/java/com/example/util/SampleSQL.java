@@ -1,43 +1,43 @@
 package com.example.util;
 
 /**
- * Sybase SQL statements for migration scenarios
+ * Azure SQL Database SQL statements (migrated from Sybase ASE)
  */
 public class SampleSQL {
     
-    // Scenario 1: String Concatenation
+    // Scenario 1: String Concatenation (Azure SQL supports + operator)
     public static final String CONCAT_COLUMNS = 
         "SELECT id, firstname + ' ' + lastname as displayname, username, email, created_date FROM users";
     
-    // Scenario 2: TOP N with ROWCOUNT
+    // Scenario 2: TOP N (converted from SET ROWCOUNT)
     public static final String SELECT_TOP_WITH_ROWCOUNT = 
-        "SET ROWCOUNT 10; " +
-        "SELECT * FROM users ORDER BY id; " +
-        "SET ROWCOUNT 0";
+        "SELECT TOP 10 * FROM users ORDER BY id";
     
-    // Scenario 3: ISNULL Function
+    // Scenario 3: ISNULL Function (Azure SQL supports ISNULL)
     public static final String SELECT_WITH_ISNULL = 
         "SELECT id, username, ISNULL(email, 'no-email@example.com') as email FROM users";
 
     
-    // Scenario 4: Get Last Identity Value (Sybase ASE)
+    // Scenario 4: Get Last Identity Value (Azure SQL - use SCOPE_IDENTITY() for safer identity retrieval)
     public static final String INSERT_AND_GET_IDENTITY = 
         "INSERT INTO users (username, email) VALUES ('newuser', 'newuser@example.com'); " +
-        "SELECT @@IDENTITY as last_id";  // Sybase uses @@IDENTITY; Azure SQL has SCOPE_IDENTITY() which is safer
+        "SELECT SCOPE_IDENTITY() as last_id";
     
-    // Scenario 5: Transaction with Error Handling
+    // Scenario 5: Transaction with Error Handling (Azure SQL - use TRY...CATCH)
     public static final String TRANSACTION_WITH_ERROR_CHECK = 
-        "BEGIN TRANSACTION " +
-        "    UPDATE users SET email = 'updated@email.com' WHERE id = 1 " +
-        "    IF @@ERROR <> 0 " +
-        "        ROLLBACK TRANSACTION " +
-        "    ELSE " +
-        "        COMMIT TRANSACTION";
+        "BEGIN TRY " +
+        "    BEGIN TRANSACTION " +
+        "        UPDATE users SET email = 'updated@email.com' WHERE id = 1 " +
+        "        COMMIT TRANSACTION " +
+        "END TRY " +
+        "BEGIN CATCH " +
+        "    ROLLBACK TRANSACTION " +
+        "END CATCH";
     
-    // Scenario 6: Pagination with TOP START AT (Sybase ASE 16.0+)
+    // Scenario 6: Pagination (converted from TOP START AT to OFFSET-FETCH)
     public static final String SELECT_WITH_PAGINATION = 
-        "SELECT TOP 10 START AT 21 " +
-        "    id, username, email, created_date " +
+        "SELECT id, username, email, created_date " +
         "FROM users " +
-        "ORDER BY id";
+        "ORDER BY id " +
+        "OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY";
 }
